@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tagbench · Campaign URL builder</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,92%);font:16px/1.55 system-ui;background:#10111b;color:#eeedf9}header,footer{padding:25px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;border-bottom:1px solid #383748}b{font-size:20px}em{color:#dfb7ff;font-style:normal}h1{font:600 clamp(45px,6vw,83px)/1 system-ui;letter-spacing:-.07em;margin-bottom:18px}main{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:38px 0}form,aside{min-width:0;border-radius:22px;background:#202132;padding:clamp(18px,3vw,38px)}label{display:block;margin-bottom:14px;color:#d9d8e8}input,textarea,button{font:inherit;border:1px solid #56576d;border-radius:10px;padding:12px;width:100%;background:#141522;color:white}input{margin-top:5px}aside{background:#ded5ff;color:#211638}textarea{height:190px;background:#f8f6ff;color:inherit;resize:vertical;font:16px/1.65 monospace}button{cursor:pointer;width:auto;font-weight:600}button:disabled{opacity:.45}button:hover{border-color:#ff8341}button+button{margin-left:5px}#check{min-height:52px}h2{margin-top:0;letter-spacing:-.03em}small{font:13px/1.6 monospace}footer{border-top:1px solid #383748;border-bottom:none}a{color:inherit}@media(max-width:740px){main{grid-template-columns:1fr}button{margin-bottom:8px}}
+</style>
+<header><b><em>↗</em> Tagbench</b><small>FRIENDS INFOTECH / CAMPAIGN TOOLS</small></header>
+<h1>One campaign.<br><em>Consistent links.</em></h1>Build a tracking URL in your browser. Existing non-campaign parameters and anchors stay intact.
+<main><form><label>Destination URL<input type=url id=dest required value="https://thefriendsinfotech.com/agency/"></label>
+<label>Source<input required id=source value="Newsletter" maxlength=100></label><label>Medium<input required id=medium value="Email" maxlength=100></label><label>Campaign<input required id=campaign value="Studio launch" maxlength=100></label><label>Content · optional<input id=content placeholder="Hero button" maxlength=100></label><button type=reset>Restore example</button></form>
+<aside><h2>Link preview</h2><textarea id=result aria-label="Generated URL" readonly></textarea><p id=check role=status></p><button id=copy>Copy link</button><button id=save>Save TXT</button><p><small>Use public landing pages. Keep personal data and access tokens out of campaign links. Existing source, medium, campaign and content tags are replaced.</small></p></aside></main>
+<footer><span>Local processing · No link is opened automatically</span><a href="https://thefriendsinfotech.com/brief/">Discuss a campaign ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id),form=document.querySelector('form')
+function update(){
+ let result='',note=''
+ try{
+ const u=new URL($('dest').value)
+ if(!['http:','https:'].includes(u.protocol)||u.username||u.password)throw Error()
+ for(const key of [...u.searchParams.keys()])if(/^utm_(source|medium|campaign|content)$/i.test(key))u.searchParams.delete(key)
+ for(const key of ['source','medium','campaign','content']){
+ const v=$(key).value.trim().toLowerCase().replace(/\s+/g,'-')
+ if(v)u.searchParams.set('utm_'+key,v)
+ else if(key!=='content')throw Error()
+ }
+ result=u.href;note=result.length+' characters · '+u.hostname
+ }catch{note='Use a full HTTP or HTTPS URL without credentials, plus a source, medium and campaign.'}
+ $('check').textContent=note;$('result').value=result
+ $('copy').disabled=$('save').disabled=!result
+}
+form.oninput=update;form.onreset=()=>setTimeout(update);form.onsubmit=e=>e.preventDefault()
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('result').value);$('check').textContent='Copied to clipboard.'}catch{$('result').select();$('check').textContent='Press ⌘C or Ctrl+C to copy.'}}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('result').value],{type:'text/plain'}));a.download='campaign-link.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+update()
+</script></html>

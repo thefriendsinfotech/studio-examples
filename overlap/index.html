@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlap · Meeting planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#162f2e;font:17px/1.5 system-ui}main{width:min(1100px,92%);margin:auto;padding-bottom:55px}header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #bdc5bd}b{font-size:22px;letter-spacing:-1px}i{display:inline-block;width:21px;height:21px;border-radius:50%;background:#127d66;box-shadow:12px 0 #ff8862;margin-right:16px;vertical-align:middle}h1{font:normal clamp(46px,7vw,84px)/1 Georgia;letter-spacing:-.053em;margin:44px 0 14px}p{max-width:54ch;margin-bottom:32px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}label,small{font:600 12px/1.6 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em}select,input,button{width:100%;min-width:0;background:white;color:inherit;font:16px system-ui;padding:14px 10px;border:1px solid #c7d0c9;border-radius:9px;margin-top:6px}section{border-radius:20px;background:#103632;color:#fff;padding:4%;margin:30px 0}strong{display:block;font-size:clamp(31px,5vw,56px);font-weight:500;letter-spacing:-.04em}section small{color:#9fedc8}button{width:auto;cursor:pointer;background:#c5f3aa;border:0;color:#123332;padding:14px 21px;font-weight:600}#strip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;width:100%}#strip button{width:100%;padding:0;min-width:0;height:55px;background:#355450;border:1px solid #587571;border-radius:4px}#strip .shared{background:#a8dfa1}#strip [aria-pressed=true]{background:#ff906c;border-color:white}footer{padding:22px 0}a{color:inherit}#summary{font-size:16px;max-width:60ch}#msg{font-size:14px}output{display:block}@media(max-width:670px){#strip{grid-template-columns:repeat(12,1fr)}section>div{width:100%}}
+</style>
+<main><header><b><i></i>Overlap</b><small>Friends Infotech / Studio tools</small></header>
+<h1>Find a time together.</h1><p>Choose a time in Kolkata and check the local date for your partner. The planner accounts for daylight saving in the selected city.</p>
+<form><label>Kolkata date<input type=date id=day required min="2000-01-01" max="2099-12-31"></label><label>Start in Kolkata<input type=time id=clock value="18:30" required></label><label>Partner city<select id=zone></select></label><label>Duration<select id=duration><option value=15>15 minutes</option><option value=30 selected>30 minutes</option><option value=60>60 minutes</option></select></label></form>
+<section><div><small>Kolkata</small><strong id=here></strong><span id=hereDate></span></div><div><small id=city></small><strong id=there></strong><span id=thereDate></span></div><div id=strip></div><small>00 → 23 IST · Select an hour · Green fits 09–18 in both cities · Coral is selected</small></section>
+<footer><output id=summary aria-live=polite></output><button id=copy>Copy proposal</button></footer><output id=msg role=status></output>
+<hr><a href="https://thefriendsinfotech.com/meeting/">Request a meeting ↗</a> · Times are proposals until confirmed.</main>
+<script>
+const el=id=>document.getElementById(id), form=document.querySelector('form')
+const home='Asia/Kolkata'
+const zones=['Europe/London','America/New_York','America/Los_Angeles','America/Chicago','America/Toronto','Australia/Sydney','Asia/Dubai','Asia/Singapore','Europe/Berlin','Pacific/Auckland']
+const fmt=(t,z,options)=>new Intl.DateTimeFormat('en-GB',{...options,timeZone:z}).format(t)
+const time=(t,z)=>fmt(t,z,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+const date=(t,z)=>fmt(t,z,{weekday:'short',month:'short',day:'numeric',year:'numeric'})
+for(const z of zones) el('zone').add(new Option(z.split('/')[1].replaceAll('_',' '),z))
+el('day').value=new Date(Date.now()+19800000).toISOString().slice(0,10)
+function update(){
+ const z=el('zone').value, partner=el('zone').selectedOptions[0].text
+ const base=Date.parse(el('day').value+'T00:00:00+05:30'), start=base+el('clock').valueAsNumber, length=+el('duration').value
+ el('msg').textContent=''
+ el('strip').replaceChildren()
+ const valid=form.checkValidity()&&Number.isFinite(start)
+ el('copy').disabled=!valid
+ if(!valid){for(const id of ['here','there','hereDate','thereDate','city'])el(id).textContent='—'
+ el('summary').textContent='Choose a valid date and start time.';return}
+ for(const [id,zone] of [['here',home],['there',z]]){
+ el(id).textContent=time(start,zone)
+ el(id+'Date').textContent=date(start,zone)}
+ el('city').textContent=partner
+ el('summary').textContent='Proposed call · '+length+' minutes — Kolkata '+date(start,home)+' at '+time(start,home)+' / '+partner+' '+date(start,z)+' at '+time(start,z)+'. Please confirm.'
+ for(let h=0;h<24;h++){
+ const t=base+h*3600000, b=document.createElement('button')
+ b.title=time(t,home)+' Kolkata / '+time(t,z)+' '+partner
+ b.setAttribute('aria-label',b.title)
+ b.setAttribute('aria-pressed',String(start>=t&&start<t+3600000))
+ if([home,z].every(x=>time(t,x)>='09:00'&&time(t+length*60000,x)<='18:00'&&date(t,x)===date(t+length*60000,x)))b.className='shared'
+ b.onclick=()=>{el('clock').value=time(t,home);update();el('strip').children[h].focus()}
+ el('strip').append(b)}
+}
+form.oninput=update;form.onsubmit=e=>e.preventDefault()
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('summary').textContent);el('msg').textContent='Proposal copied.'}catch{el('msg').textContent='Select the proposal above and copy it manually.'}}
+update()
+</script></html>
