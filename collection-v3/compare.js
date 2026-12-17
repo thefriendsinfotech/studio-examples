@@ -356,3 +356,65 @@ if(tool){
 
 
 })()
+
+;(()=>{
+const sites={"11-CasaBrisa": ["Casa Brisa", "visit", ["Field guide", "Compare options", "My plans"], ["11-CasaBrisa-guide.html", "11-CasaBrisa-explore.html", "11-CasaBrisa-plans.html"]], "12-Cloudleaf": ["Cloudleaf", "visit", ["Field guide", "Compare options", "My plans"], ["12-Cloudleaf-guide.html", "12-Cloudleaf-explore.html", "12-Cloudleaf-plans.html"]], "13-PortAzure": ["Port Azure", "visit", ["Field guide", "Compare options", "My plans"], ["13-PortAzure-guide.html", "13-PortAzure-explore.html", "13-PortAzure-plans.html"]], "14-Brickroom": ["Brickroom", "visit", ["Field guide", "Compare options", "My plans"], ["14-Brickroom-guide.html", "14-Brickroom-explore.html", "14-Brickroom-plans.html"]], "15-AxisHall": ["Axis Hall", "visit", ["Field guide", "Compare options", "My plans"], ["15-AxisHall-guide.html", "15-AxisHall-explore.html", "15-AxisHall-plans.html"]], "16-DarNoura": ["Dar Noura", "visit", ["Field guide", "Compare options", "My plans"], ["16-DarNoura-guide.html", "16-DarNoura-explore.html", "16-DarNoura-plans.html"]], "17-WestboundCo": ["Westbound Co", "visit", ["Field guide", "Compare options", "My plans"], ["17-WestboundCo-guide.html", "17-WestboundCo-explore.html", "17-WestboundCo-plans.html"]], "18-UnderGlass": ["Under Glass", "visit", ["Field guide", "Compare options", "My plans"], ["18-UnderGlass-guide.html", "18-UnderGlass-explore.html", "18-UnderGlass-plans.html"]], "28-PlaneWorks": ["Plane Works", "visit", ["Session guide", "Compare options", "My plans"], ["28-PlaneWorks-guide.html", "28-PlaneWorks-explore.html", "28-PlaneWorks-plans.html"]], "29-Halfbeat": ["Halfbeat", "visit", ["Session guide", "Compare options", "My plans"], ["29-Halfbeat-guide.html", "29-Halfbeat-explore.html", "29-Halfbeat-plans.html"]], "30-TrackTwelve": ["Track Twelve", "visit", ["Session guide", "Compare options", "My plans"], ["30-TrackTwelve-guide.html", "30-TrackTwelve-explore.html", "30-TrackTwelve-plans.html"]], "31-InkUnion": ["Ink Union", "visit", ["Session guide", "Compare options", "My plans"], ["31-InkUnion-guide.html", "31-InkUnion-explore.html", "31-InkUnion-plans.html"]], "32-ChalkLane": ["Chalk Lane", "visit", ["Session guide", "Compare options", "My plans"], ["32-ChalkLane-guide.html", "32-ChalkLane-explore.html", "32-ChalkLane-plans.html"]], "33-StillAssembly": ["Still Assembly", "visit", ["Session guide", "Compare options", "My plans"], ["33-StillAssembly-guide.html", "33-StillAssembly-explore.html", "33-StillAssembly-plans.html"]], "34-SidePart": ["Side Part", "visit", ["Session guide", "Compare options", "My plans"], ["34-SidePart-guide.html", "34-SidePart-explore.html", "34-SidePart-plans.html"]], "35-WheelYard": ["Wheel Yard", "visit", ["Session guide", "Compare options", "My plans"], ["35-WheelYard-guide.html", "35-WheelYard-explore.html", "35-WheelYard-plans.html"]], "36-GoodPaws": ["Good Paws", "visit", ["Session guide", "Compare options", "My plans"], ["36-GoodPaws-guide.html", "36-GoodPaws-explore.html", "36-GoodPaws-plans.html"]], "37-AdOrchard": ["Ad Orchard", "tool", ["Scenarios", "Report builder", "Saved reports"], ["37-AdOrchard-scenarios.html", "37-AdOrchard-report.html", "37-AdOrchard-archive.html"]], "38-ShelfSignal": ["Shelf Signal", "tool", ["Scenarios", "Report builder", "Saved reports"], ["38-ShelfSignal-scenarios.html", "38-ShelfSignal-report.html", "38-ShelfSignal-archive.html"]], "39-Sendline": ["Sendline", "tool", ["Scenarios", "Report builder", "Saved reports"], ["39-Sendline-scenarios.html", "39-Sendline-report.html", "39-Sendline-archive.html"]], "40-FunnelMill": ["Funnel Mill", "tool", ["Scenarios", "Report builder", "Saved reports"], ["40-FunnelMill-scenarios.html", "40-FunnelMill-report.html", "40-FunnelMill-archive.html"]], "41-NodeHarbor": ["Node Harbor", "tool", ["Scenarios", "Report builder", "Saved reports"], ["41-NodeHarbor-scenarios.html", "41-NodeHarbor-report.html", "41-NodeHarbor-archive.html"]], "42-BytePasture": ["Byte Pasture", "tool", ["Scenarios", "Report builder", "Saved reports"], ["42-BytePasture-scenarios.html", "42-BytePasture-report.html", "42-BytePasture-archive.html"]], "43-WatchDial": ["Watch Dial", "tool", ["Scenarios", "Report builder", "Saved reports"], ["43-WatchDial-scenarios.html", "43-WatchDial-report.html", "43-WatchDial-archive.html"]], "44-CloudMeter": ["Cloud Meter", "tool", ["Scenarios", "Report builder", "Saved reports"], ["44-CloudMeter-scenarios.html", "44-CloudMeter-report.html", "44-CloudMeter-archive.html"]], "45-StockroomSix": ["Stockroom Six", "tool", ["Scenarios", "Report builder", "Saved reports"], ["45-StockroomSix-scenarios.html", "45-StockroomSix-report.html", "45-StockroomSix-archive.html"]], "46-SprintFerry": ["Sprint Ferry", "tool", ["Scenarios", "Report builder", "Saved reports"], ["46-SprintFerry-scenarios.html", "46-SprintFerry-report.html", "46-SprintFerry-archive.html"]], "47-ParcelMath": ["Parcel Math", "tool", ["Scenarios", "Report builder", "Saved reports"], ["47-ParcelMath-scenarios.html", "47-ParcelMath-report.html", "47-ParcelMath-archive.html"]], "48-DeskPattern": ["Desk Pattern", "tool", ["Scenarios", "Report builder", "Saved reports"], ["48-DeskPattern-scenarios.html", "48-DeskPattern-report.html", "48-DeskPattern-archive.html"]], "49-ClassLoom": ["Class Loom", "tool", ["Scenarios", "Report builder", "Saved reports"], ["49-ClassLoom-scenarios.html", "49-ClassLoom-report.html", "49-ClassLoom-archive.html"]], "50-QueueBay": ["Queue Bay", "tool", ["Scenarios", "Report builder", "Saved reports"], ["50-QueueBay-scenarios.html", "50-QueueBay-report.html", "50-QueueBay-archive.html"]]}
+const stem=location.pathname.split('/').pop().split('.')[0].split('-').slice(0,2).join('-')
+if(!sites[stem])return
+const [brand,kind,titles,urls]=sites[stem],home=stem+'.html',q=new URLSearchParams(location.search),shop=kind==='shop',tool=kind==='tool',visit=kind==='visit',pine=kind==='pine'
+const $=s=>document.querySelector(s)
+const read=(k,d)=>{try{return JSON.parse(sessionStorage.getItem(stem+'.'+k))??d}catch{return d}}
+const put=(k,v)=>{try{sessionStorage.setItem(stem+'.'+k,JSON.stringify(v));return true}catch{return false}}
+const css=document.createElement('style')
+css.textContent=`
+.fi-paths,.fi-deeper,.fi-lower{--edge:color-mix(in srgb,currentColor 24%,transparent);--base:var(--p,#f4f0e5);--ink:var(--i,#183b30);font:15px/1.45 system-ui;color:var(--ink);margin-inline:auto;width:${shop||pine?'91%':'100%'};max-width:1600px}
+.fi-paths{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px 3vw;padding:12px 0;border-block:1px solid var(--edge);font-size:14px}
+.fi-paths a,.fi-deeper a,.fi-lower a{color:inherit;text-decoration:none}.fi-paths a:hover,.fi-lower a:hover{text-decoration:underline;text-underline-offset:5px}
+.fi-deeper{display:grid;grid-template-columns:1.45fr 1fr 1fr;margin-block:5vw;gap:1px;overflow:hidden;border-block:1px solid var(--edge)}
+.fi-deeper a{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3vw,56px);gap:20px;background:color-mix(in srgb,var(--ink) 5%,var(--base))}
+.fi-deeper a:first-child{background:var(--ink);color:var(--base)}.fi-deeper b{font:500 clamp(24px,2.6vw,46px)/1.08 var(--head,Georgia);letter-spacing:-.045em}
+.fi-deeper a:hover b{text-decoration:underline;text-underline-offset:5px}.fi-deeper small,.fi-lower b{font:600 12px monospace;text-transform:uppercase;letter-spacing:.08em}
+.fi-lower{display:flex;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-block:42px}.fi-lower section{display:grid;gap:9px;align-content:start}.fi-lower section:first-child b{font:600 24px/1 system-ui;letter-spacing:-.055em;text-transform:none}.fi-lower section p{font-size:14px;max-width:30ch;margin:0}
+@media(max-width:800px){.fi-deeper{grid-template-columns:1fr}.fi-deeper a{gap:10px}.fi-paths{justify-content:start;gap:12px 18px;font-size:13px}.fi-lower section:first-child{width:100%}}
+@media print{.fi-paths,.fi-deeper,.fi-lower{display:none!important}}`
+document.head.append(css)
+const link=(url,label)=>'<a href="'+url+'">'+label+'</a>',nav=urls.map((u,i)=>link(u,titles[i])).join('')
+const header=$('header')
+if(header)header.insertAdjacentHTML('afterend','<nav class="fi-paths" aria-label="More from '+brand+'">'+link(home,tool?'Calculator':'Home')+nav+'</nav>')
+const footer=$('footer')
+const last=footer||$('body>script:last-of-type')
+const mainPage=location.pathname.endsWith('/'+home)
+const intro=shop?['What to look for before choosing.','See two selections, their details and the price difference.','Find a sample order or prepare a question.']:tool?['See what changes across three operating conditions.','Change inputs and export a summary with the calculations.','Reopen your results and compare earlier decisions.']:pine?['Plan the journey to your cabin.','Check party size and compare nightly rates.','Review your dates and pack for the trail.']:['Check the details before you decide.','Compare cost, timing and what is included.','Revisit a saved plan and adjust your selection.']
+const sections=shop?[[home+'#catalog','Collection'],[stem+'-studio.html','Interactive studio'],[stem+'-order.html','Order status']]:pine?[[home+'#stays','Cabins'],[stem+'-calendar.html','Calendar'],[stem+'-plan.html','Plan a stay']]:[[home+'#startPoint',tool?'Calculator':'Choose an option'],[home+'#review',tool?'Method':'Review'],[home+'#help','FAQ']]
+if(last){
+ if(mainPage)last.insertAdjacentHTML('beforebegin','<section class="fi-deeper">'+urls.map((u,i)=>link(u,'<small>0'+(i+1)+' &nbsp; ↗</small><b>'+titles[i]+'</b><span>'+intro[i]+'</span>')).join('')+'</section>')
+ last.insertAdjacentHTML('beforebegin','<div class="fi-lower"><section><b>'+brand+'</b><p>Interactive concept by Friends Infotech. Explore with sample data.</p></section><section><b>Explore</b>'+sections.map(([u,l])=>link(u,l)).join('')+'</section><section><b>Resources</b>'+nav+'</section><section><b>Studio</b>'+link('index.html','All projects')+link('https://thefriendsinfotech.com/brief/','Request a similar site ↗')+'</section></div>')
+}
+if(tool&&$('#v0')){
+ let values=q.get('values')?.split(',').map(Number)
+ if(values?.length===3&&values.every((x,i)=>Number.isInteger(x)&&x>=1&&x<=+$('#v'+i).max)&&valid(...values)){values.forEach((x,i)=>$('#v'+i).value=x);render()}
+ const out=document.createElement('a');out.className='launch';out.textContent='Build report →'
+ const update=()=>{out.href=urls[1]+'?values='+[0,1,2].map(i=>$('#v'+i).value).join(',');out.hidden=$('#save').disabled;out.style.display=out.hidden?'none':'inline-flex'}
+ $('#startPoint .pay').append(out);new MutationObserver(update).observe($('#viz'),{childList:true});update()
+}
+if(visit&&$('#confirm')){
+ const form=[...document.querySelectorAll('main input,main select,#review select,#review input[type=checkbox]')]
+ const list=read('plans',[])
+ let pick=+q.get('pick')
+ const row=list.find(r=>r.id===q.get('resume'))
+ if(row){
+  row.values.forEach((v,i)=>{const e=form[i];if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v}})
+  pick=row.pick
+ }
+ if((row||q.has('pick'))&&[0,1,2].includes(pick))selectItem(pick)
+ const status=document.createElement('p');status.setAttribute('role','status');$('#after').append(status)
+ $('#confirm').addEventListener('click',()=>{
+ if(!$('#confirm').hidden||$('#after').hidden)return
+ let values=form.map(e=>e.type==='checkbox'?e.checked:e.value)
+ const record={values,pick:choice,label:items[choice][0],sum:$('#total2').textContent,date:$('#date').value,id:Date.now().toString(36)}
+ const old=read('plans',[]).filter(x=>x.pick!==choice||JSON.stringify(x.values)!==JSON.stringify(values))
+ status.innerHTML=put('plans',[record,...old].slice(0,12))?'Saved in this tab. '+link(urls[2],'Open my plans →'):'Session storage unavailable. Download the plan before leaving.'
+ })
+}
+})()
+
