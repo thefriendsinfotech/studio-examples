@@ -237,4 +237,122 @@ if(tool){
  let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Friends Infotech//Sample Plan//EN','BEGIN:VEVENT','UID:'+Date.now()+'-'+code+'@thefriendsinfotech.com','DTSTAMP:'+stamp(new Date()),'DTSTART;VALUE=DATE:'+v,'DTEND;VALUE=DATE:'+stamp(start).slice(0,8),'SUMMARY:Demo - '+brand+' - '+items[choice][0],'DESCRIPTION:Planning reminder only. No reservation.'+($('time')?' Preferred time '+$('time').value:''),'STATUS:TENTATIVE','END:VEVENT','END:VCALENDAR','']
  let a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(lines.join('\r\n'));a.download=brand+'-sample.ics';a.click()}
 }
+
+;
+;(()=>{
+const n=Number(code)
+const [map,weight,shape,accent,face,css]={
+11:['b a/b c/d d','1.25 1','50% 50% 0 0','#e4d3af','Georgia','.intro{padding-left:6%}.item{border-bottom:1px solid}.photo img{aspect-ratio:4/5}'],
+12:['a b b/c c d','1 .64 1','140px 0','#c9d799','Georgia','.intro h1{font-style:italic}.photo img{aspect-ratio:2}.choices{border-left:3px solid;padding-left:22px}'],
+13:['b b b/a c d','1 1.25 1','0 0 45% 0','#9ce2ff','Arial','.photo img{aspect-ratio:3;object-position:50% 43%}.intro{text-transform:uppercase}.pay{border-top:4px double}'],
+14:['a a d/b c d','1 1.2 1','0','#f59a61','monospace','.intro{border-top:5px solid}.photo{outline:1px solid;outline-offset:8px}.item{border-left:4px solid;padding-left:10px}'],
+15:['a b/c b/d d','1 1.22','0','#e76246','Georgia','.intro h1{font-size:6vw}.photo img{aspect-ratio:3/4}.item{border-top:1px solid}.choices{counter-reset:x}.item:before{counter-increment:x;content:counter(x,decimal-leading-zero)}'],
+16:['c b a/c b d','1.03 1.1 1','50% 50% 5px 5px','#dfa778','Georgia','.intro{text-align:center}.photo img{aspect-ratio:2/3}.choices{padding:5%;border:4px double}'],
+17:['a a b/d c c','1 .8 1','0','#ffa63c','monospace','.photo img{aspect-ratio:1.5;transform:rotate(3deg);border:10px solid white}.intro h1{text-transform:uppercase}.item{border-bottom:1px dashed}'],
+18:['b a a/b c d','1.2 1 1','50% 0 50% 0','#9abe7d','Georgia','.photo img{aspect-ratio:2/3}.intro h1{font-style:italic}.item{border-radius:0 32px 0 32px;padding:14px;border:1px solid}'],
+28:['a c/b c/d d','1 1','0','#c6bfb3','Arial','.intro{border-left:1px solid;padding-left:2vw}.photo img{aspect-ratio:2}.choices{border-block:1px solid;padding:16px 0}.item{border-radius:0}'],
+29:['a b c/d d c','1 1 1.2','50%','#ff80b8','Arial','.intro h1{transform:rotate(-6deg);font-style:italic;font-weight:900}.choices{border:2px solid;padding:15px;box-shadow:8px 8px}.photo img{aspect-ratio:1}'],
+30:['b a d/c c d','1 1.15 1','50%','#dd5d39','monospace','.photo img{aspect-ratio:1;outline:8px double}.intro h1{text-transform:uppercase}.item{border-bottom:2px dotted}'],
+31:['a a/c b/d d','1.1 1','0','#fb4848','Arial','.intro h1{font-size:6.8vw;text-transform:uppercase}.photo img{transform:rotate(2deg);box-shadow:-14px 12px var(--accent)}.item{border:2px solid;padding:14px}'],
+32:['c a b/c d b','1.3 1 1','0','#c6ef35','Arial','.intro h1{font-style:italic;text-transform:uppercase}.photo img{aspect-ratio:2/3;clip-path:polygon(18% 0,100% 0,82% 100%,0 100%)}.item:nth-child(even){margin-left:8%}'],
+33:['a b/d c','1 1.2','100% 100% 0 0','#ceb4cb','Georgia','.intro h1{font-weight:400}.photo img{aspect-ratio:1.65}.choices{padding-inline:2vw}.item{padding:18px;border-bottom:1px solid}'],
+34:['a b b/a c d','1 1.2 1','0','#b54934','Georgia','.intro{border-block:6px double;text-align:center}.photo img{aspect-ratio:2.4;filter:grayscale(1)}.item{border-bottom:1px dashed}'],
+35:['b a c/b d c','1 1 1.25','0 45% 45% 0','#ff9a3d','monospace','.photo img{aspect-ratio:2/3}.intro h1{text-transform:uppercase}.choices{border:1px solid;padding:14px}.item{border-bottom:4px double}'],
+36:['a c c/b b d','1 .6 1','56px','#ffb176','Arial','.item{padding:15px;border-radius:30px;border:2px solid}.photo img{aspect-ratio:1.9}.intro h1{font-weight:900}'],
+37:['a b d/c b d','1 1.14 1','0','#8ab944','Arial','.choices{border-left:6px solid var(--accent)}'],
+38:['a a/b c/d d','1.15 1','0','#fa7556','Arial','.intro{border-bottom:3px solid}.pay{border-top:4px double}'],
+39:['b a/b c/d d','1 1','0','#6e9eff','Georgia','.choices{border:2px dashed}.intro h1{font-style:italic}'],
+40:['a c/b c/b d','1.2 1','0','#d9658f','Arial','.intro{text-align:left}.pay{border-left:8px solid var(--accent)}'],
+41:['a a c/b d c','1.1 1 1','0','#4ee6bc','monospace','.choices{border-radius:0}.intro h1{text-transform:uppercase}'],
+42:['a b b/c c d','1 .6 1','0','#96a7eb','monospace','.photo{border-bottom:4px solid}.choices{border-radius:0}'],
+43:['c b a/c b d','1 1.1 1','0','#f8bc50','Arial','.intro{text-align:right}.choices{border-radius:40px 0}'],
+44:['a c d/b c d','1.15 1 1','0','#79d7ed','monospace','.pay{border-block:2px dashed}.intro h1{font-size:3.9vw}'],
+45:['a a/b d/c d','1.28 1','0','#ffb237','Arial','.intro{border-top:10px solid}.choices{border-radius:0}.pay{border-left:2px solid}'],
+46:['a a b/c d b','1 1 1.15','0','#bb92ef','Arial','.intro h1{font-weight:900}.pay{border-radius:26px}'],
+47:['b a a/c c d','1 .6 1','0','#ff815b','monospace','.intro{border-bottom:4px dashed}.intro h1{text-transform:uppercase}'],
+48:['a b/c b/d d','1 1.33','0','#63beaf','Georgia','.photo{border:1px solid}.intro h1{font-weight:400}'],
+49:['a a d/c b d','1 1.1 1','0','#e7ad5f','Georgia','.intro{border-block:3px double}.choices{border:none}'],
+50:['c a/c b/d b','1 1.45','0','#779dff','Arial','.intro h1{letter-spacing:-.07em}.choices{border:0;border-left:3px solid}']
+}[n]
+const sheet=document.createElement('style')
+sheet.textContent=`
+body{--accent:${accent}}#startPoint .intro h1,header strong{font-family:${face};line-height:1.03}
+#startPoint .photo img{border-radius:${shape}}#startPoint .item{min-width:0;overflow-wrap:anywhere}
+#startPoint .pay{align-self:center;overflow-wrap:anywhere}
+#startPoint .choices,#startPoint .photo{width:100%;min-width:0}
+#startPoint .routes{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0 8px}
+#startPoint .routes button{font:600 13px/1.25 system-ui;border:1px solid;padding:12px}
+.routes button[aria-pressed=true]{background:var(--i);color:var(--p)}
+#startPoint .stamp{display:block;font-size:13px;margin-top:10px}
+#startPoint .diagram{display:block;width:100%;max-width:550px;margin:auto}
+#startPoint .liveplot{padding:18px 0;border-top:1px solid;margin-top:14px;overflow-wrap:anywhere}
+#startPoint .liveplot strong{font:600 17px/1.4 system-ui}
+#startPoint .liveplot p{font:14px/1.45 system-ui;margin:10px 0}
+@media(min-width:1100px){body main#startPoint{grid-template-areas:${map.split('/').map(a=>'"'+a+'"').join(' ')}!important;grid-template-columns:${weight.split(' ').map(v=>'minmax(0,'+v+'fr)').join(' ')}!important;gap:2.5vw;align-items:center}#startPoint .intro{display:block;min-width:0}#startPoint .intro h1{font-size:clamp(34px,3.6vw,77px)}${css.replace(/(^|})([^{}]+){/g,'$1body #startPoint $2{')}}
+@media(max-width:1099px){body main#startPoint{display:flex;flex-direction:column;gap:26px;align-items:stretch}#startPoint .intro{display:block}#startPoint .pay{width:100%}#startPoint .photo img{max-height:450px}}
+`
+document.head.append(sheet)
+if(n<37){
+ const [topic,...options]=({11:'Who is coming?|Two guests|Three guests|Private stay',12:'Time on the hill|One hour|Two hours|All day',13:'Choose a crossing|Sheltered bay|Island stop|Golden hour',14:'What are you recording?|Still images|Audio|Both studios',15:'Your visit|Self-guided|With a curator|Hands-on',16:'Where would you stay?|Ground level|Upstairs|Family space',17:'Packing for|Two people|Extra height|Family trip',18:'What interests you?|Palms|Ferns|Orchids',28:'Your project stage|Early idea|Existing plan|Full workshop',29:'Your level|Beginner|Intermediate|Advanced',30:'Studio setup|Solo|Playback|Full band',31:'Choose your medium|Paper|Fabric|Edition',32:'Your next goal|Try climbing|Footwork|1:1 tuition',33:'Your pace|Slow|Active|Restorative',34:'Time available|20 min|45 min|Full service',35:'At the bench|Flat tyre|Gears or brakes|Full rebuild',36:'Coat care|Brush|Wash|Full groom'})[n].split('|')
+ const section=document.createElement('section')
+ section.innerHTML='<strong>'+topic+'</strong><div class="routes">'+options.map(o=>'<button type="button">'+o+'</button>').join('')+'</div><span class="stamp" aria-live="polite"></span>'
+ goto.before(section);section.style.marginTop='24px'
+ function sync(){section.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===choice));section.lastChild.textContent=items[choice][0]+' · '+items[choice][2]}
+ section.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{selectItem(i);sync()})
+ new MutationObserver(sync).observe(start,{attributes:true,attributeFilter:['aria-pressed'],subtree:true});sync()
+}
+})()
+
+
+
+if(tool){
+ const chart=document.createElement('section');chart.className='liveplot'
+ const host=$('viz');const wrap=document.createElement('div');wrap.style.cssText='grid-area:b;min-width:0;width:100%';host.before(wrap);wrap.append(host,chart)
+ function paintPlot(){
+ const [a,b,c]=[0,1,2].map(i=>num('v'+i))
+ if(!host.children.length||!valid(a,b,c)){chart.hidden=true;return}
+ chart.hidden=false
+ const [x,y,z]=calc(a,b,c),n=+code
+ const [name,desc,ratio]=({
+ 37:['Qualified leads',fmt(c)+' of '+fmt(b)+' leads accepted by sales',c/b],
+ 38:['Media spend vs sales','$'+fmt(a)+' spent for $'+fmt(b)+' in sales',a/Math.max(.000001,b)],
+ 39:['Click to purchase',fmt(c)+' buyers from '+fmt(b)+' clickers',c/b],
+ 40:['Form completion',fmt(b-c)+' starts without a submission',c/b],
+ 41:['Base nodes vs total',fmt(z)+' base nodes, '+fmt(x-z)+' reserve nodes',z/x],
+ 42:['Incremental storage',fmt(y)+' GB of changes in '+fmt(x)+' GB',y/x],
+ 43:['Time online',fmt(b)+' offline minutes in '+fmt(a)+' days',x/100],
+ 44:['Instance share','$'+fmt(y)+' per machine of $'+fmt(x)+' total',1/a],
+ 45:['Buffer stock',fmt(c)+' reserve units of '+fmt(x)+' at reorder',c/x],
+ 46:['Focus allocation',fmt(x)+' of '+fmt(z)+' person-days available for delivery',c/100],
+ 47:['Fleet load',fmt(z)+' free parcel spaces across '+fmt(x)+' runs',a/(x*b)],
+ 48:['Desk demand',fmt(y)+' people for '+fmt(c)+' desks',y/c],
+ 49:['Group occupancy',fmt(z)+' empty seats in '+fmt(x)+' groups',a/(x*b)],
+ 50:['First day coverage',fmt(y)+' tickets per day for '+fmt(a)+' open tickets',Math.min(1,y/a)]
+ })[n]
+ const t=Math.min(1,Math.max(0,ratio||0)),ink='currentColor',hi='var(--accent)'
+ const rect=(l,u,w,h,f=ink,o=1,r=2)=>'<rect x="'+l+'" y="'+u+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" opacity="'+o+'"/>'
+ const dots=(m,fn)=>Array.from({length:m},(_,i)=>fn(i,i/m<t)).join('')
+ let svg=''
+ switch(n){
+ case 37:svg=dots(100,(i,on)=>'<circle cx="'+(18+i%20*16)+'" cy="'+(22+Math.floor(i/20)*22)+'" r="6" fill="currentColor" opacity="'+(on?1:.13)+'"/>');break
+ case 38:svg=rect(0,20,330*Math.min(t,1),35)+rect(0,71,330*Math.min(1,1/ratio),35,hi);break
+ case 39:svg='<path d="M8 10 H332 L170 96 Z" fill="none" stroke="currentColor" stroke-width="2"/>'+rect(8,107,324,10,ink,.15)+rect(8,107,324*t,10);break
+ case 40:svg=[1,b/a,c/a].map((v,i)=>rect(170-165*Math.sqrt(v),5+42*i,330*Math.sqrt(v),36,i===2?hi:ink,.45+i*.25)).join('');break
+ case 41:svg=dots(Math.min(x,24),(i,on)=>rect(i%8*42,Math.floor(i/8)*42,36,34,on?ink:hi,1,6));break
+ case 42:svg=dots(16,i=>rect(i*21,120-110*(1-t+t*i/15),17,110*(1-t+t*i/15),ink,.35+.04*i));break
+ case 43:svg='<path d="M34 115 A136 106 0 0 1 306 115" fill="none" stroke="currentColor" opacity=".16" stroke-width="17"/><path d="M34 115 A136 106 0 0 1 306 115" fill="none" stroke="currentColor" stroke-width="17" pathLength="100" stroke-dasharray="'+(100*t)+' 100"/>';break
+ case 44:svg=rect(5,20,325,75,ink,.13)+rect(5,20,325*t,75)+dots(Math.min(a,30),i=>rect(5+i*325/Math.min(a,30),18,1,80,'var(--p)'));break
+ case 45:svg=rect(8,8,324,110,ink,.12)+rect(8,8,324*t,110,hi)+dots(11,i=>rect(8+i*32.4,100,2,18));break
+ case 46:svg=dots(5,i=>rect(5+i*67,5,59,114,ink,.15)+rect(5+i*67,119-114*t,59,114*t));break
+ case 47:svg=rect(10,17,226,74,ink,.15)+rect(10,17,226*t,74)+ '<path d="M243 38h47l35 33v20h-82z" fill="currentColor"/><circle cx="60" cy="108" r="13"/><circle cx="270" cy="108" r="13"/>';break
+ case 48:svg=dots(40,(i,on)=>rect(6+i%10*33,Math.floor(i/10)*31+6,26,18,ink,on?1:.16,5)+rect(12+i%10*33,Math.floor(i/10)*31+25,14,4,ink,on?1:.16));break
+ case 49:svg=dots(4,i=>rect(8+82*i,10,72,100,ink,.14,10)+rect(8+82*i,110-100*t,72,100*t,ink,1,10));break
+ case 50:svg=dots(20,(i,on)=>rect(8+16*i,14,12,94,on?ink:hi,on?1:.65,6));break
+ }
+ chart.innerHTML='<strong>'+name+' · '+(Number.isFinite(ratio)?fmt(ratio*100)+'%':'—')+'</strong><svg class="diagram" viewBox="0 0 340 128" aria-hidden="true">'+svg+'</svg><p>'+desc+'</p>'
+ }
+ new MutationObserver(paintPlot).observe(host,{childList:true});paintPlot()
+}
+
+
 })()
