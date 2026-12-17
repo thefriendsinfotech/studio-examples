@@ -1,4 +1,61 @@
-(()=>{
+;(()=>{
+const online=location.hostname==='thefriendsinfotech.com'||location.host==='127.0.0.1:19862'
+const identifier=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+let pending=new Map()
+async function callDesk(shop,body){
+ const key=JSON.stringify([shop,body])
+ if(!body.action){if(!pending.has(key))pending.set(key,identifier());body={...body,nonce:pending.get(key)}}
+ const response=await fetch('/portfolio-desk.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...body,shop})})
+ let obj=await response.json().catch(()=>({}))
+ if(!response.ok)throw Error(obj.error||'Could not reach the demo desk. Try again.')
+ if(body.nonce&&!obj.ref)throw Error('Please retry.')
+ pending.delete(key)
+ return obj
+}
+function deskHistory(shop,kind,anchor){
+ if(!online||!anchor)return
+ const wrap=document.createElement('section')
+ wrap.style.cssText='margin:28px auto;padding:24px 4%;width:100%;max-width:1450px;border:1px solid currentColor;box-sizing:border-box;overflow-wrap:anywhere;font:16px/1.55 system-ui;text-align:left'
+ anchor.before(wrap)
+ const tool=kind==='tool',shopfront=kind==='shop'
+ const label=tool?'Server reports':shopfront?'Order history':'Reservation history'
+ wrap.innerHTML='<h2 style="font-size:28px;margin:0 0 12px">'+label+'</h2><p>Demo records for this browser · 48 hours · No real payment or fulfilment</p><button type="button">Refresh history ↻</button><p role="status"></p><div></div>'
+ const button=wrap.querySelector('button'),status=wrap.querySelector('[role=status]'),box=wrap.querySelector('div')
+ function decorate(b){b.style.cssText='font:inherit;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;padding:9px 16px;margin:6px 10px 6px 0;cursor:pointer;display:inline-block'}
+ decorate(button)
+ async function load(){
+ button.disabled=true;status.textContent='Loading…'
+ try{
+ let {rows}=await callDesk(shop,{action:'list'})
+ status.textContent=rows.length?'':'Nothing saved on the server yet.'
+ box.replaceChildren()
+ for(let r of rows){
+ const card=document.createElement('article')
+ card.style.cssText='border-top:1px solid;padding:16px 0;margin-top:18px'
+ const row=(tag,text)=>{let child=document.createElement(tag);child.textContent=text;card.append(child);return child}
+ row('strong',r.stage+(r.amount!==null?' · $'+r.amount:''));row('p',r.detail);row('small',new Date(r.created*1000).toLocaleString()+' · #'+r.ref)
+ card.append(document.createElement('br'))
+ if(tool){const a=row('a','Open report →');a.href=shop+'-report.html?values='+JSON.parse(r.vals).join(',');decorate(a)}
+ const dl=row('button','Download ↓');decorate(dl)
+ dl.onclick=()=>{let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent([shop,'Sample only',r.ref,r.stage,r.detail,r.amount===null?'':'Total $'+r.amount].join('\n'));a.download=shop+'-'+r.ref+'.txt';a.click()}
+ if(tool||r.stage==='Received'){
+ const cancel=row('button',tool?'Remove server copy':'Cancel sample');decorate(cancel)
+ cancel.onclick=async()=>{
+ if(!confirm(tool?'Remove the server copy of this report?':'Cancel this demo entry and release its allocation?'))return
+ cancel.disabled=true
+ try{await callDesk(shop,{action:tool?'remove':'cancel',ref:r.ref});await load()}
+ catch(e){cancel.disabled=false;status.textContent=e.message}
+ }}
+ box.append(card)
+ }
+ }catch(e){status.textContent='Could not refresh. Please try again.'}
+ finally{button.disabled=false}
+ }
+ button.onclick=load;load()
+}
+
+
+;(()=>{
 const {id,brand,items,cats,offset,stem,guide,signature}=shopConfig
 const art=document.createElement('style'),family={
   "1": [
@@ -104,13 +161,12 @@ function basket(){
  for(let [k,{i,v,q}] of bag){let [n,p]=items[i],opt=variants(i)[v]||'';sum+=q*p;summary.push(q+' × '+n+' '+opt+'   '+usd(q*p))
  lines+='<div class="cartrow"><a class="thumb" href="'+path('item','?id='+i)+'">'+pic(i)+'</a><div><b>'+n+'</b><div class="spec">'+opt+'</div><div class="step"><button data-d="-1" aria-label="Decrease '+n+'" data-k="'+k+'">−</button>'+q+'<button data-d="1" aria-label="Increase '+n+'" data-k="'+k+'" '+(q>=99?'disabled':'')+'>+</button></div><button class="remove" data-k="'+k+'" data-d="-99">Remove</button></div><b>'+usd(q*p)+'</b></div>'}
  let choices=menu?['Dine in','Takeaway']:food?['Store pickup','Local delivery +$5']:['Standard delivery','Express delivery +$15'],fee=ship*(menu?0:food?5:15)
- let full=page==='checkout',html='<div class="tag">'+brand+' / Demo</div><h2>'+(full?'Review order':'Your bag')+'</h2>'+(!bag.size?'<p>Your bag is empty.</p>':lines+'<label>Fulfilment<select id="ship">'+choices.map((a,i)=>'<option '+(i===ship?'selected':'')+'>'+a+'</option>').join('')+'</select></label><div class="row"><span>Subtotal</span>'+usd(sum)+'</div><div class="row"><span>Delivery</span>'+usd(fee)+'</div><div class="row"><b>Total</b><strong>'+usd(sum+fee)+'</strong></div><button id="next" class="cta">'+(full?'Confirm demo order →':'Review order →')+'</button><small>Demo only. Sample selections may be saved on the server. No payment.</small>')+'<button class="outline" id="back">Continue browsing</button>'
+ let full=page==='checkout',html='<div class="tag">'+brand+' / Demo</div><h2>'+(full?'Review order':'Your bag')+'</h2>'+(!bag.size?'<p>Your bag is empty.</p>':lines+'<label>Fulfilment<select id="ship">'+choices.map((a,i)=>'<option '+(i===ship?'selected':'')+'>'+a+'</option>').join('')+'</select></label><div class="row"><span>Subtotal</span>'+usd(sum)+'</div><div class="row"><span>Delivery</span>'+usd(fee)+'</div><div class="row"><b>Total</b><strong>'+usd(sum+fee)+'</strong></div><button id="next" class="cta">'+(full?'Confirm demo order →':'Review order →')+'</button><small>Sample stock · 99 per variant. Orders are available in this browser for 48 hours. No payment.</small>')+'<button class="outline" id="back">Continue browsing</button>'
  if(full)$('#summary').innerHTML=html;else openBox(html)
  if($('#ship'))$('#ship').onchange=e=>{ship=e.target.selectedIndex;persist();basket()}
  if($('#next'))$('#next').onclick=async e=>{if(!full){location.href=path('checkout');return}
  let b=e.currentTarget;b.disabled=true;let rec={total:sum+fee,ref:stem.slice(0,2)+'-'+String(Date.now()).slice(-5)}
- if([1,2,3,5,6,9,20,22,23].includes(id)&&location.hostname==='thefriendsinfotech.com')
- try{let res=await fetch('/order-desk.php',{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({shop:stem,lines:[...bag.values()],ship})});if(!res.ok)throw Error();rec=await res.json()}catch{b.textContent='Could not save. Try again';b.disabled=false;return}
+ if(online)try{rec=await callDesk(stem,{lines:[...bag.values()],ship})}catch(error){b.textContent=error.message+' Retry →';b.disabled=false;return}
  state.order={lines:summary,total:rec.total,method:choices[ship],status:0,ref:rec.ref};bag.clear();ship=0;persist();location.href=path('order')}
  $('#back').onclick=()=>{if(full)location.href=path('home','#catalog');else D.close()}
  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{let k=b.dataset.k,r=bag.get(k);r.q+=Number(b.dataset.d);if(r.q<=0)bag.delete(k);counts();basket()})
@@ -127,7 +183,7 @@ if(page==='item'){
  $('main').innerHTML='<a href="'+path('home','#catalog')+'">← Collection</a><div class="product"><div class="art">'+pic(i)+'</div><div><div class="tag">'+brand+' / '+cats[c]+'</div><h1>'+n+'</h1><h3>'+usd(p)+'</h3><p>'+s+'</p>'+(v.length?'<label>'+(id===20?'Grind':id===21?'Heat':'Size')+'<select id="opt">'+v.map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')+'<button class="cta" id="add">Add to bag <span>+</span></button><button class="outline" data-like="'+i+'">'+(liked.has(i)?'Saved ♥':'Save ♡')+'</button><details open><summary>Selection notes</summary>'+signature+'</details><details><summary>Delivery &amp; collection</summary>'+(menu?'Choose dine in or takeaway.':food?'Collect in store or select local delivery for $5.':'Standard delivery is included. Express adds $15 per order.')+' This store uses simulated orders.</details></div></div><h2>Explore more</h2><div class="grid">'+cards(extra)+'</div>'
  $('#add').onclick=()=>add(i,$('#opt')?.selectedIndex||0)
 }else if(page==='checkout')basket()
-else if(page==='order')order()
+else if(page==='order'){order();if(online){deskHistory(stem,'shop',document.querySelector('footer'));const h=$('#summary h2');if(h)h.textContent='Checkout snapshot';$('#advance')?.remove()}}
 else{
  $('#reset').onclick=reset;$('#search').oninput=draw;$('#sort').onchange=draw
  document.querySelectorAll('.cats button').forEach((b,i)=>b.onclick=()=>{group=i-1;saved=false;draw()})
@@ -256,3 +312,5 @@ if(visit&&$('#confirm')){
 }
 })()
 
+
+})();
