@@ -1,4 +1,61 @@
-(()=>{
+;(()=>{
+const online=location.hostname==='thefriendsinfotech.com'||location.host==='127.0.0.1:19862'
+const identifier=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+let pending=new Map()
+async function callDesk(shop,body){
+ const key=JSON.stringify([shop,body])
+ if(!body.action){if(!pending.has(key))pending.set(key,identifier());body={...body,nonce:pending.get(key)}}
+ const response=await fetch('/portfolio-desk.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...body,shop})})
+ let obj=await response.json().catch(()=>({}))
+ if(!response.ok)throw Error(obj.error||'Could not reach the demo desk. Try again.')
+ if(body.nonce&&!obj.ref)throw Error('Please retry.')
+ pending.delete(key)
+ return obj
+}
+function deskHistory(shop,kind,anchor){
+ if(!online||!anchor)return
+ const wrap=document.createElement('section')
+ wrap.style.cssText='margin:28px auto;padding:24px 4%;width:100%;max-width:1450px;border:1px solid currentColor;box-sizing:border-box;overflow-wrap:anywhere;font:16px/1.55 system-ui;text-align:left'
+ anchor.before(wrap)
+ const tool=kind==='tool',shopfront=kind==='shop'
+ const label=tool?'Server reports':shopfront?'Order history':'Reservation history'
+ wrap.innerHTML='<h2 style="font-size:28px;margin:0 0 12px">'+label+'</h2><p>Demo records for this browser · 48 hours · No real payment or fulfilment</p><button type="button">Refresh history ↻</button><p role="status"></p><div></div>'
+ const button=wrap.querySelector('button'),status=wrap.querySelector('[role=status]'),box=wrap.querySelector('div')
+ function decorate(b){b.style.cssText='font:inherit;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;padding:9px 16px;margin:6px 10px 6px 0;cursor:pointer;display:inline-block'}
+ decorate(button)
+ async function load(){
+ button.disabled=true;status.textContent='Loading…'
+ try{
+ let {rows}=await callDesk(shop,{action:'list'})
+ status.textContent=rows.length?'':'Nothing saved on the server yet.'
+ box.replaceChildren()
+ for(let r of rows){
+ const card=document.createElement('article')
+ card.style.cssText='border-top:1px solid;padding:16px 0;margin-top:18px'
+ const row=(tag,text)=>{let child=document.createElement(tag);child.textContent=text;card.append(child);return child}
+ row('strong',r.stage+(r.amount!==null?' · $'+r.amount:''));row('p',r.detail);row('small',new Date(r.created*1000).toLocaleString()+' · #'+r.ref)
+ card.append(document.createElement('br'))
+ if(tool){const a=row('a','Open report →');a.href=shop+'-report.html?values='+JSON.parse(r.vals).join(',');decorate(a)}
+ const dl=row('button','Download ↓');decorate(dl)
+ dl.onclick=()=>{let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent([shop,'Sample only',r.ref,r.stage,r.detail,r.amount===null?'':'Total $'+r.amount].join('\n'));a.download=shop+'-'+r.ref+'.txt';a.click()}
+ if(tool||r.stage==='Received'){
+ const cancel=row('button',tool?'Remove server copy':'Cancel sample');decorate(cancel)
+ cancel.onclick=async()=>{
+ if(!confirm(tool?'Remove the server copy of this report?':'Cancel this demo entry and release its allocation?'))return
+ cancel.disabled=true
+ try{await callDesk(shop,{action:tool?'remove':'cancel',ref:r.ref});await load()}
+ catch(e){cancel.disabled=false;status.textContent=e.message}
+ }}
+ box.append(card)
+ }
+ }catch(e){status.textContent='Could not refresh. Please try again.'}
+ finally{button.disabled=false}
+ }
+ button.onclick=load;load()
+}
+
+
+;(()=>{
 const [title,areas,font,radius]=({
   "11": [
     "Find your room",
@@ -408,13 +465,35 @@ if(visit&&$('#confirm')){
  }
  if((row||q.has('pick'))&&[0,1,2].includes(pick))selectItem(pick)
  const status=document.createElement('p');status.setAttribute('role','status');$('#after').append(status)
- $('#confirm').addEventListener('click',()=>{
- if(!$('#confirm').hidden||$('#after').hidden)return
+ const confirmButton=$('#confirm'),original=confirmButton.onclick
+ const info=document.createElement('p')
+ info.style.cssText='font:14px/1.5 system-ui;max-width:50ch'
+ info.textContent='Sample inventory only. Confirm to hold this slot on the server for up to 48 hours. Notes stay on this page. No charge or real booking.'
+ confirmButton.parentElement.before(info)
+ const notify=document.createElement('p');info.after(notify);notify.setAttribute('role','status')
+ confirmButton.onclick=async()=>{
+ if(confirmButton.disabled)return
+ notify.textContent=''
+ let server=null
+ if(online){
+ const payload={i:choice,preference:$('#preference').selectedIndex,extras:[...document.querySelectorAll('#review input[type=checkbox]')].flatMap((e,i)=>e.checked?[i]:[])}
+ for(let field of ['date','count','time','party','limit','fuel'])if($('#'+field))payload[field]=['time','date'].includes(field)?$('#'+field).value:Number($('#'+field).value)
+ const controls=[...document.querySelectorAll('main button, main input, main select,#review input,#review select,#review button,.xp button, #reset, #shortlist button')].filter(b=>!b.disabled)
+ controls.forEach(b=>b.disabled=true)
+ try{server=await callDesk(stem,payload)}
+ catch(error){notify.textContent=error.message;return}
+ finally{controls.forEach(b=>b.disabled=false)}
+ }
+ original.call(confirmButton)
+ if(!confirmButton.hidden||$('#after').hidden)return
+ if(server)notify.textContent='Demo reservation #'+server.ref+' · $'+server.total+' · Manage in My plans.'
  let values=form.map(e=>e.type==='checkbox'?e.checked:e.value)
  const record={values,pick:choice,label:items[choice][0],sum:$('#total2').textContent,date:$('#date').value,id:Date.now().toString(36)}
  const old=read('plans',[]).filter(x=>x.pick!==choice||JSON.stringify(x.values)!==JSON.stringify(values))
  status.innerHTML=put('plans',[record,...old].slice(0,12))?'Saved in this tab. '+link(urls[2],'Open my plans →'):'Session storage unavailable. Download the plan before leaving.'
- })
+ }
 }
 })()
 
+
+})();
