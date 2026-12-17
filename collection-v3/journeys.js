@@ -1,4 +1,61 @@
-(()=>{
+;(()=>{
+const online=location.hostname==='thefriendsinfotech.com'||location.host==='127.0.0.1:19862'
+const identifier=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+let pending=new Map()
+async function callDesk(shop,body){
+ const key=JSON.stringify([shop,body])
+ if(!body.action){if(!pending.has(key))pending.set(key,identifier());body={...body,nonce:pending.get(key)}}
+ const response=await fetch('/portfolio-desk.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...body,shop})})
+ let obj=await response.json().catch(()=>({}))
+ if(!response.ok)throw Error(obj.error||'Could not reach the demo desk. Try again.')
+ if(body.nonce&&!obj.ref)throw Error('Please retry.')
+ pending.delete(key)
+ return obj
+}
+function deskHistory(shop,kind,anchor){
+ if(!online||!anchor)return
+ const wrap=document.createElement('section')
+ wrap.style.cssText='margin:28px auto;padding:24px 4%;width:100%;max-width:1450px;border:1px solid currentColor;box-sizing:border-box;overflow-wrap:anywhere;font:16px/1.55 system-ui;text-align:left'
+ anchor.before(wrap)
+ const tool=kind==='tool',shopfront=kind==='shop'
+ const label=tool?'Server reports':shopfront?'Order history':'Reservation history'
+ wrap.innerHTML='<h2 style="font-size:28px;margin:0 0 12px">'+label+'</h2><p>Demo records for this browser · 48 hours · No real payment or fulfilment</p><button type="button">Refresh history ↻</button><p role="status"></p><div></div>'
+ const button=wrap.querySelector('button'),status=wrap.querySelector('[role=status]'),box=wrap.querySelector('div')
+ function decorate(b){b.style.cssText='font:inherit;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;padding:9px 16px;margin:6px 10px 6px 0;cursor:pointer;display:inline-block'}
+ decorate(button)
+ async function load(){
+ button.disabled=true;status.textContent='Loading…'
+ try{
+ let {rows}=await callDesk(shop,{action:'list'})
+ status.textContent=rows.length?'':'Nothing saved on the server yet.'
+ box.replaceChildren()
+ for(let r of rows){
+ const card=document.createElement('article')
+ card.style.cssText='border-top:1px solid;padding:16px 0;margin-top:18px'
+ const row=(tag,text)=>{let child=document.createElement(tag);child.textContent=text;card.append(child);return child}
+ row('strong',r.stage+(r.amount!==null?' · $'+r.amount:''));row('p',r.detail);row('small',new Date(r.created*1000).toLocaleString()+' · #'+r.ref)
+ card.append(document.createElement('br'))
+ if(tool){const a=row('a','Open report →');a.href=shop+'-report.html?values='+JSON.parse(r.vals).join(',');decorate(a)}
+ const dl=row('button','Download ↓');decorate(dl)
+ dl.onclick=()=>{let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent([shop,'Sample only',r.ref,r.stage,r.detail,r.amount===null?'':'Total $'+r.amount].join('\n'));a.download=shop+'-'+r.ref+'.txt';a.click()}
+ if(tool||r.stage==='Received'){
+ const cancel=row('button',tool?'Remove server copy':'Cancel sample');decorate(cancel)
+ cancel.onclick=async()=>{
+ if(!confirm(tool?'Remove the server copy of this report?':'Cancel this demo entry and release its allocation?'))return
+ cancel.disabled=true
+ try{await callDesk(shop,{action:tool?'remove':'cancel',ref:r.ref});await load()}
+ catch(e){cancel.disabled=false;status.textContent=e.message}
+ }}
+ box.append(card)
+ }
+ }catch(e){status.textContent='Could not refresh. Please try again.'}
+ finally{button.disabled=false}
+ }
+ button.onclick=load;load()
+}
+
+
+;(()=>{
 'use strict'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const D=JSON.parse($('#config').textContent),{n,stem,kind,view,items,urls,brand}=D
@@ -67,12 +124,13 @@ if(view==='explore'){
  }
  $('input').oninput=rates;$('#clear').onclick=()=>{$('input').value='';rates()};rates()
 }
+if(['plans','archive','care'].includes(view))deskHistory(stem,kind,work)
 if(view==='plans'){
  if(pine){
  let x=read('pine26',{},true),r=items[x.i??1]
  work.innerHTML='<section class="pair"><div>'+image(x.i??1)+'</div><div><h2>'+r[0]+'</h2><p>'+r[3]+'</p>'+line('Arrival',x.arrival||'Select dates')+line('Departure',x.departure||'Select dates')+line('Guests',x.guests||2)+'<div class="actions">'+cta(stem+'-plan.html','Edit stay')+'</div></div></section><section class="pair taskbox"><h2>Ready to leave?</h2><div id="tasks"></div></section>';checklist()
  }else{
- work.innerHTML='<p class="lead">Your last 12 confirmed sample plans in this tab. Reopen a plan to change the details. Private notes are excluded.</p><div id="list"></div><section class="pair taskbox"><div><h2>Before you go</h2>'+cta(home+'#startPoint','New plan')+'</div><div id="tasks"></div></section>';checklist()
+ work.innerHTML='<p class="lead">Local drafts · Up to 12 copies in this tab. Removing a draft does not cancel the server reservation. Reopen a plan to change the details. Private notes are excluded.</p><div id="list"></div><section class="pair taskbox"><div><h2>Before you go</h2>'+cta(home+'#startPoint','New plan')+'</div><div id="tasks"></div></section>';checklist()
  function show(){
  const rows=read('plans',[])
  $('#list').innerHTML=rows.length?rows.map(r=>'<article class="line"><div><small>'+safe(r.date)+'</small><h3>'+safe(r.label)+'</h3></div><b>'+safe(r.sum)+'</b>'+cta(home+'?resume='+encodeURIComponent(r.id)+'#startPoint','Reopen')+'<button>Remove</button></article>').join(''):'<div class="column top"><h3>No plans yet</h3><p>Choose an option, review your details and confirm the sample to keep a copy here.</p>'+cta(urls[1],'Browse options')+'</div>'
@@ -102,7 +160,7 @@ if(tool){
  buttons[0].click();$('#csv').onclick=()=>csv(values)
  }else if(view==='report'){
  let seed=query.get('values')?.split(',').map(Number);if(!good(seed))seed=variants[0][1]
- work.innerHTML='<div class="pair"><form>'+items.map(([l,x,t],i)=>'<label>'+l+'<input type="number" step="1" required min="1" max="'+limits[i]+'" value="'+seed[i]+'"></label><p class="note">'+t+'</p>').join('')+'<div class="choices">'+variants.map(([label])=>'<button type="button">'+label+'</button>').join('')+'</div></form><div class="column"><div id="results" aria-live="polite"></div><div class="actions"><button id="keep" class="solid">Save report</button><button id="csv">CSV ↓</button><button id="print">Print / PDF</button></div><output id="saved"></output></div></div><p>'+D.note+'</p><p>Reports stay in this tab. Download a CSV for a permanent copy.</p>'
+ work.innerHTML='<div class="pair"><form>'+items.map(([l,x,t],i)=>'<label>'+l+'<input type="number" step="1" required min="1" max="'+limits[i]+'" value="'+seed[i]+'"></label><p class="note">'+t+'</p>').join('')+'<div class="choices">'+variants.map(([label])=>'<button type="button">'+label+'</button>').join('')+'</div></form><div class="column"><div id="results" aria-live="polite"></div><div class="actions"><button id="keep" class="solid">Save report</button><button id="csv">CSV ↓</button><button id="print">Print / PDF</button></div><output id="saved"></output></div></div><p>'+D.note+'</p><p>Download a CSV for a permanent copy.</p>'
  const fields=all('input'),current=()=>fields.map(e=>e.valueAsNumber)
  const recalc=()=>{
  let v=current(),ok=good(v)
@@ -112,14 +170,19 @@ if(tool){
  }
  $('form').oninput=recalc;$('form').onsubmit=e=>e.preventDefault()
  all('.choices button').forEach((b,i)=>b.onclick=()=>{fields.forEach((e,j)=>e.value=variants[i][1][j]);recalc()})
- $('#keep').onclick=()=>{let v=current();if(!good(v))return
+ if(online){$('#keep').textContent='Save on server';$('#keep').closest('.column').insertAdjacentHTML('beforeend','<p>Only enter sample figures. Saved inputs are available in this browser for up to 48 hours. A separate copy stays in this tab.</p>')}
+ $('#keep').onclick=async()=>{let v=current();if(!good(v))return
+ if(online){
+ let b=$('#keep');b.disabled=true
+ try{await callDesk(stem,{values:v})}catch(e){$('#saved').textContent=e.message;return}finally{b.disabled=false}
+ }
  let saved=[v,...read('reports',[]).filter(x=>good(x)&&x.join()!==v.join())].slice(0,12)
  if(put('reports',saved))$('#saved').innerHTML='Saved. '+cta(urls[2],'View reports')}
  $('#csv').onclick=()=>csv([current()]);$('#print').onclick=()=>window.print();recalc()
  }else{
  const render=()=>{
  const rows=read('reports',[]).filter(good)
- work.innerHTML='<p class="lead">Up to 12 distinct input sets are kept in this tab. The latest is first.</p><div class="actions">'+cta(urls[1],'Create report')+'<button id="csv">Export all · CSV ↓</button></div><div class="trio">'+rows.map((v,i)=>'<article><small>Report '+(rows.length-i)+'</small><h3>'+labels[0]+' · '+fmt(calc(...v)[0])+'</h3>'+inputs(v)+summary(v)+'<div class="actions">'+cta(route(urls[1],v),'Reopen')+'<button>Remove</button></div></article>').join('')+'</div>'+(!rows.length?'<div class="column top"><h3>No reports saved yet.</h3><p>Open a scenario, adjust the inputs and choose Save report.</p>'+cta(urls[0],'Explore scenarios')+'</div>':'')
+ work.innerHTML='<p class="lead">Local copies · Up to 12 input sets in this tab. Removing a local copy does not remove the server report. The latest is first.</p><div class="actions">'+cta(urls[1],'Create report')+'<button id="csv">Export all · CSV ↓</button></div><div class="trio">'+rows.map((v,i)=>'<article><small>Report '+(rows.length-i)+'</small><h3>'+labels[0]+' · '+fmt(calc(...v)[0])+'</h3>'+inputs(v)+summary(v)+'<div class="actions">'+cta(route(urls[1],v),'Reopen')+'<button>Remove</button></div></article>').join('')+'</div>'+(!rows.length?'<div class="column top"><h3>No reports saved yet.</h3><p>Open a scenario, adjust the inputs and choose Save report.</p>'+cta(urls[0],'Explore scenarios')+'</div>':'')
  $('#csv').disabled=!rows.length;$('#csv').onclick=()=>csv(rows)
  all('article button').forEach((b,i)=>b.onclick=()=>{put('reports',rows.filter((_,j)=>j!==i));render()})
  };render()
@@ -127,3 +190,5 @@ if(tool){
 }
 })()
 
+
+})();
