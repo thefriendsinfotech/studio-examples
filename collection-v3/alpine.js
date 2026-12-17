@@ -27,4 +27,24 @@ function draw(){if(page==='home'){
  if(valid)$('finish').onclick=async()=>{let b=$('finish');b.disabled=true;try{if(location.hostname!=='thefriendsinfotech.com'){b.textContent='Local preview only';return}let res=await fetch('/order-desk.php',{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...state,shop:'10-PineLatitude'})});if(!res.ok)throw Error(res.status===409?'Dates already held. Choose other dates.':'Check your dates or try again.');let data=await res.json();$('done').textContent='Test booking '+data.ref+' · $'+data.total+' · No real reservation.'}catch(e){$('done').textContent=e.message;b.disabled=false;return}b.disabled=false;$('finish').textContent='Print itinerary';$('finish').onclick=()=>window.print()}
 }}
 draw()
+
+;
+if(document.querySelector('#party')){
+const shelf=document.createElement('div'),party=document.querySelector('#party')
+shelf.className='lodge'
+shelf.innerHTML='<small>FIND YOUR BASE CAMP</small><h2>How many guests?</h2>'+[1,2,3,4,5,6].map(i=>'<button type="button">'+i+'</button>').join('')+'<p aria-live="polite"></p>'
+const hero=document.querySelector('.hero');hero.append(shelf)
+function cabinStats(){
+ const subset=cabins.filter(row=>row[2]>=+party.value)
+ shelf.querySelector('p').textContent=subset.length?subset.length+' suitable '+(subset.length===1?'cabin':'cabins')+' · from $'+Math.min(...subset.map(row=>row[3]))+' / night':'Try a smaller party'
+ shelf.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===party.value))
+}
+shelf.querySelectorAll('button').forEach(b=>b.onclick=()=>{party.value=b.textContent;party.dispatchEvent(new Event('change'))})
+party.addEventListener('change',cabinStats);cabinStats()
+const st=document.createElement('style')
+st.textContent='.lodge{padding:26px;background:#f4f0e5;color:#183b30;border-radius:80px 80px 0 0;text-align:center;max-width:100%;margin-top:30px}.lodge h2{font:normal 28px Georgia;margin:16px 0}.lodge button{padding:8px;width:36px;margin:2px;border-radius:50%;border:1px solid}.lodge button[aria-pressed=true]{background:#183b30;color:white}.lodge p{margin:14px 0 0}@media(min-width:1060px){body .hero{position:relative;padding-right:39%;border-radius:0 0 0 16vw}.lodge{position:absolute;right:6vw;bottom:6vw;padding:42px 24px;border-radius:160px 160px 8px 8px;padding-top:88px}}'
+document.head.append(st)
+}
+
+
 })()
