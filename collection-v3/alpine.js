@@ -1,4 +1,61 @@
-(()=>{
+;(()=>{
+const online=location.hostname==='thefriendsinfotech.com'||location.host==='127.0.0.1:19862'
+const identifier=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+let pending=new Map()
+async function callDesk(shop,body){
+ const key=JSON.stringify([shop,body])
+ if(!body.action){if(!pending.has(key))pending.set(key,identifier());body={...body,nonce:pending.get(key)}}
+ const response=await fetch('/portfolio-desk.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...body,shop})})
+ let obj=await response.json().catch(()=>({}))
+ if(!response.ok)throw Error(obj.error||'Could not reach the demo desk. Try again.')
+ if(body.nonce&&!obj.ref)throw Error('Please retry.')
+ pending.delete(key)
+ return obj
+}
+function deskHistory(shop,kind,anchor){
+ if(!online||!anchor)return
+ const wrap=document.createElement('section')
+ wrap.style.cssText='margin:28px auto;padding:24px 4%;width:100%;max-width:1450px;border:1px solid currentColor;box-sizing:border-box;overflow-wrap:anywhere;font:16px/1.55 system-ui;text-align:left'
+ anchor.before(wrap)
+ const tool=kind==='tool',shopfront=kind==='shop'
+ const label=tool?'Server reports':shopfront?'Order history':'Reservation history'
+ wrap.innerHTML='<h2 style="font-size:28px;margin:0 0 12px">'+label+'</h2><p>Demo records for this browser · 48 hours · No real payment or fulfilment</p><button type="button">Refresh history ↻</button><p role="status"></p><div></div>'
+ const button=wrap.querySelector('button'),status=wrap.querySelector('[role=status]'),box=wrap.querySelector('div')
+ function decorate(b){b.style.cssText='font:inherit;border:1px solid currentColor;color:inherit;background:transparent;border-radius:6px;padding:9px 16px;margin:6px 10px 6px 0;cursor:pointer;display:inline-block'}
+ decorate(button)
+ async function load(){
+ button.disabled=true;status.textContent='Loading…'
+ try{
+ let {rows}=await callDesk(shop,{action:'list'})
+ status.textContent=rows.length?'':'Nothing saved on the server yet.'
+ box.replaceChildren()
+ for(let r of rows){
+ const card=document.createElement('article')
+ card.style.cssText='border-top:1px solid;padding:16px 0;margin-top:18px'
+ const row=(tag,text)=>{let child=document.createElement(tag);child.textContent=text;card.append(child);return child}
+ row('strong',r.stage+(r.amount!==null?' · $'+r.amount:''));row('p',r.detail);row('small',new Date(r.created*1000).toLocaleString()+' · #'+r.ref)
+ card.append(document.createElement('br'))
+ if(tool){const a=row('a','Open report →');a.href=shop+'-report.html?values='+JSON.parse(r.vals).join(',');decorate(a)}
+ const dl=row('button','Download ↓');decorate(dl)
+ dl.onclick=()=>{let a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent([shop,'Sample only',r.ref,r.stage,r.detail,r.amount===null?'':'Total $'+r.amount].join('\n'));a.download=shop+'-'+r.ref+'.txt';a.click()}
+ if(tool||r.stage==='Received'){
+ const cancel=row('button',tool?'Remove server copy':'Cancel sample');decorate(cancel)
+ cancel.onclick=async()=>{
+ if(!confirm(tool?'Remove the server copy of this report?':'Cancel this demo entry and release its allocation?'))return
+ cancel.disabled=true
+ try{await callDesk(shop,{action:tool?'remove':'cancel',ref:r.ref});await load()}
+ catch(e){cancel.disabled=false;status.textContent=e.message}
+ }}
+ box.append(card)
+ }
+ }catch(e){status.textContent='Could not refresh. Please try again.'}
+ finally{button.disabled=false}
+ }
+ button.onclick=load;load()
+}
+
+
+;(()=>{
 const decor=document.createElement('style');decor.textContent="@media(prefers-reduced-motion:no-preference){.card,.item,.photo,.cta,.choices button,.primary{transition:transform .23s ease,box-shadow .23s ease}.cta:hover,.primary:hover{transform:translateY(-2px)}.item:focus-within,.card:hover{transform:translateY(-4px)}.intro,.hero>div{animation:fiIn .45s ease-out}@keyframes fiIn{from{opacity:.55;transform:translateY(8px)}}}h1,h2{overflow-wrap:anywhere;text-wrap:balance}.hero{border-radius:0 0 0 12vw}.hero h1{font-style:italic}.scene:hover{filter:saturate(1.25)}.hero .primary{border-radius:6px}header{border-top:6px solid #173e33}";document.head.append(decor)
 const cabins=[['Needle House','A-frame under the pines',2,185,'A loft for two above a quiet stretch of forest. Bring a light for the last walk from the car park.'],['Lake Lodge','Two bedrooms on the water',4,240,'Four seats at the table and steps down to the shore. Drive right up to the front door.'],['Glass Nest','A treetop hideaway',2,215,'A glass wall faces east. Climb a flight of stairs to the reading nook and watch the morning mist.'],['Granite Hall','Stone chalet with a hearth',6,365,'Three bedrooms off a central lounge. The covered terrace looks across the valley.']]
 const $=id=>document.getElementById(id),page=document.body.dataset.page,link=x=>'10-PineLatitude'+(x==='home'?'':'-'+x)+'.html',pic=i=>'<div class="scene" role="img" aria-label="'+(['Needle House','Lake Lodge','Glass Nest','Granite Hall','Pine bedroom','Lake lounge','Loft','Stone hearth','Breakfast basket','Firewood','Hot tub','Bikes','Footbridge','Trail','Lake','Ridge'][i])+'" style="background-position:'+((i%4*105+2.5)/3.2)+'% '+((Math.floor(i/4)*105+2.5)/3.2)+'%"></div>'
@@ -23,8 +80,8 @@ function draw(){if(page==='home'){
  $('content').oninput=update;update();$('next').onclick=()=>location.href=link('review')
 }else{
  let valid=state.nights>0&&state.total===state.nights*c[3]+state.extras.reduce((v,i)=>v+extras[i][1],0)
- $('content').innerHTML='<div class="two">'+pic(state.i)+'<div><small>DEMO ONLY / SAMPLE DATES SAVED ON THE SERVER</small><h1>'+c[0]+'</h1>'+(valid?'<p>'+state.arrival+' → '+state.departure+'<br>'+state.guests+' guests · '+state.nights+' nights × $'+c[3]+'</p>'+state.extras.map(i=>'<p>'+extras[i][0]+' · $'+extras[i][1]+'</p>').join('')+'<hr><h3>Total $'+state.total+'</h3><button class="primary" id="finish">Confirm sample stay →</button><p id="done" role="status"></p>':'')+'<a href="'+link('plan')+'">Edit dates & extras</a></div></div>'
- if(valid)$('finish').onclick=async()=>{let b=$('finish');b.disabled=true;try{if(location.hostname!=='thefriendsinfotech.com'){b.textContent='Local preview only';return}let res=await fetch('/order-desk.php',{method:'POST',headers:{'Content-Type':'application/json','X-Studio':'demo'},body:JSON.stringify({...state,shop:'10-PineLatitude'})});if(!res.ok)throw Error(res.status===409?'Dates already held. Choose other dates.':'Check your dates or try again.');let data=await res.json();$('done').textContent='Test booking '+data.ref+' · $'+data.total+' · No real reservation.'}catch(e){$('done').textContent=e.message;b.disabled=false;return}b.disabled=false;$('finish').textContent='Print itinerary';$('finish').onclick=()=>window.print()}
+ $('content').innerHTML='<div class="two">'+pic(state.i)+'<div><small>DEMO ONLY / SAMPLE DATES HELD UP TO 48 HOURS</small><h1>'+c[0]+'</h1>'+(valid?'<p>'+state.arrival+' → '+state.departure+'<br>'+state.guests+' guests · '+state.nights+' nights × $'+c[3]+'</p>'+state.extras.map(i=>'<p>'+extras[i][0]+' · $'+extras[i][1]+'</p>').join('')+'<hr><h3>Total $'+state.total+'</h3><button class="primary" id="finish">Confirm sample stay →</button><p id="done" role="status"></p>':'')+'<a href="'+link('plan')+'">Edit dates & extras</a></div></div>'
+ if(valid)$('finish').onclick=async()=>{let b=$('finish');b.disabled=true;try{if(!online){b.textContent='Local preview only';return}let data=await callDesk('10-PineLatitude',{i:state.i,guests:state.guests,arrival:state.arrival,departure:state.departure,extras:state.extras});$('done').textContent='Test booking '+data.ref+' · $'+data.total+' · Demo only. Manage it under Stay checklist.'}catch(e){$('done').textContent=e.message;b.disabled=false;return}b.disabled=false;$('finish').textContent='Print itinerary';$('finish').onclick=()=>window.print()}
 }}
 draw()
 
@@ -110,3 +167,5 @@ if(visit&&$('#confirm')){
 }
 })()
 
+
+})();
