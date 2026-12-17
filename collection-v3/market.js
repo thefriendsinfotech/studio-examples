@@ -194,3 +194,65 @@ document.head.append(sc)
 
 
 })()
+
+;(()=>{
+const sites={"01-Rillwood": ["Rillwood", "shop", ["Buying guide", "Compare", "Customer care"], ["01-Rillwood-guide.html", "01-Rillwood-compare.html", "01-Rillwood-care.html"]], "02-OrisVale": ["Oris Vale", "shop", ["Buying guide", "Compare", "Customer care"], ["02-OrisVale-guide.html", "02-OrisVale-compare.html", "02-OrisVale-care.html"]], "03-PurlParade": ["Purl Parade", "shop", ["Buying guide", "Compare", "Customer care"], ["03-PurlParade-guide.html", "03-PurlParade-compare.html", "03-PurlParade-care.html"]], "04-KilnNote": ["Kiln Note", "shop", ["Buying guide", "Compare", "Customer care"], ["04-KilnNote-guide.html", "04-KilnNote-compare.html", "04-KilnNote-care.html"]], "05-LapZero": ["Lap Zero", "shop", ["Buying guide", "Compare", "Customer care"], ["05-LapZero-guide.html", "05-LapZero-compare.html", "05-LapZero-care.html"]], "06-OroFold": ["Oro Fold", "shop", ["Buying guide", "Compare", "Customer care"], ["06-OroFold-guide.html", "06-OroFold-compare.html", "06-OroFold-care.html"]], "07-MileGoods": ["Mile Goods", "shop", ["Buying guide", "Compare", "Customer care"], ["07-MileGoods-guide.html", "07-MileGoods-compare.html", "07-MileGoods-care.html"]], "08-StemLetter": ["Stem Letter", "shop", ["Buying guide", "Compare", "Customer care"], ["08-StemLetter-guide.html", "08-StemLetter-compare.html", "08-StemLetter-care.html"]], "09-LowCurrent": ["Low Current", "shop", ["Buying guide", "Compare", "Customer care"], ["09-LowCurrent-guide.html", "09-LowCurrent-compare.html", "09-LowCurrent-care.html"]], "19-CrumbTide": ["Crumb Tide", "shop", ["Serving guide", "Compare", "Customer care"], ["19-CrumbTide-guide.html", "19-CrumbTide-compare.html", "19-CrumbTide-care.html"]], "20-DialNine": ["Dial Nine", "shop", ["Serving guide", "Compare", "Customer care"], ["20-DialNine-guide.html", "20-DialNine-compare.html", "20-DialNine-care.html"]], "21-NoodleHour": ["Noodle Hour", "shop", ["Serving guide", "Compare", "Customer care"], ["21-NoodleHour-guide.html", "21-NoodleHour-compare.html", "21-NoodleHour-care.html"]], "22-GardenIndex": ["Garden Index", "shop", ["Serving guide", "Compare", "Customer care"], ["22-GardenIndex-guide.html", "22-GardenIndex-compare.html", "22-GardenIndex-care.html"]], "23-ScoopsClub": ["Scoops Club", "shop", ["Serving guide", "Compare", "Customer care"], ["23-ScoopsClub-guide.html", "23-ScoopsClub-compare.html", "23-ScoopsClub-care.html"]], "24-CacaoLedger": ["Cacao Ledger", "shop", ["Serving guide", "Compare", "Customer care"], ["24-CacaoLedger-guide.html", "24-CacaoLedger-compare.html", "24-CacaoLedger-care.html"]], "25-LimonePost": ["Limone Post", "shop", ["Serving guide", "Compare", "Customer care"], ["25-LimonePost-guide.html", "25-LimonePost-compare.html", "25-LimonePost-care.html"]], "26-PatchTable": ["Patch Table", "shop", ["Serving guide", "Compare", "Customer care"], ["26-PatchTable-guide.html", "26-PatchTable-compare.html", "26-PatchTable-care.html"]], "27-GoldenField": ["Golden Field", "shop", ["Serving guide", "Compare", "Customer care"], ["27-GoldenField-guide.html", "27-GoldenField-compare.html", "27-GoldenField-care.html"]]}
+const stem=location.pathname.split('/').pop().split('.')[0].split('-').slice(0,2).join('-')
+if(!sites[stem])return
+const [brand,kind,titles,urls]=sites[stem],home=stem+'.html',q=new URLSearchParams(location.search),shop=kind==='shop',tool=kind==='tool',visit=kind==='visit',pine=kind==='pine'
+const $=s=>document.querySelector(s)
+const read=(k,d)=>{try{return JSON.parse(sessionStorage.getItem(stem+'.'+k))??d}catch{return d}}
+const put=(k,v)=>{try{sessionStorage.setItem(stem+'.'+k,JSON.stringify(v));return true}catch{return false}}
+const css=document.createElement('style')
+css.textContent=`
+.fi-paths,.fi-deeper,.fi-lower{--edge:color-mix(in srgb,currentColor 24%,transparent);--base:var(--p,#f4f0e5);--ink:var(--i,#183b30);font:15px/1.45 system-ui;color:var(--ink);margin-inline:auto;width:${shop||pine?'91%':'100%'};max-width:1600px}
+.fi-paths{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px 3vw;padding:12px 0;border-block:1px solid var(--edge);font-size:14px}
+.fi-paths a,.fi-deeper a,.fi-lower a{color:inherit;text-decoration:none}.fi-paths a:hover,.fi-lower a:hover{text-decoration:underline;text-underline-offset:5px}
+.fi-deeper{display:grid;grid-template-columns:1.45fr 1fr 1fr;margin-block:5vw;gap:1px;overflow:hidden;border-block:1px solid var(--edge)}
+.fi-deeper a{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,3vw,56px);gap:20px;background:color-mix(in srgb,var(--ink) 5%,var(--base))}
+.fi-deeper a:first-child{background:var(--ink);color:var(--base)}.fi-deeper b{font:500 clamp(24px,2.6vw,46px)/1.08 var(--head,Georgia);letter-spacing:-.045em}
+.fi-deeper a:hover b{text-decoration:underline;text-underline-offset:5px}.fi-deeper small,.fi-lower b{font:600 12px monospace;text-transform:uppercase;letter-spacing:.08em}
+.fi-lower{display:flex;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-block:42px}.fi-lower section{display:grid;gap:9px;align-content:start}.fi-lower section:first-child b{font:600 24px/1 system-ui;letter-spacing:-.055em;text-transform:none}.fi-lower section p{font-size:14px;max-width:30ch;margin:0}
+@media(max-width:800px){.fi-deeper{grid-template-columns:1fr}.fi-deeper a{gap:10px}.fi-paths{justify-content:start;gap:12px 18px;font-size:13px}.fi-lower section:first-child{width:100%}}
+@media print{.fi-paths,.fi-deeper,.fi-lower{display:none!important}}`
+document.head.append(css)
+const link=(url,label)=>'<a href="'+url+'">'+label+'</a>',nav=urls.map((u,i)=>link(u,titles[i])).join('')
+const header=$('header')
+if(header)header.insertAdjacentHTML('afterend','<nav class="fi-paths" aria-label="More from '+brand+'">'+link(home,tool?'Calculator':'Home')+nav+'</nav>')
+const footer=$('footer')
+const last=footer||$('body>script:last-of-type')
+const mainPage=location.pathname.endsWith('/'+home)
+const intro=shop?['What to look for before choosing.','See two selections, their details and the price difference.','Find a sample order or prepare a question.']:tool?['See what changes across three operating conditions.','Change inputs and export a summary with the calculations.','Reopen your results and compare earlier decisions.']:pine?['Plan the journey to your cabin.','Check party size and compare nightly rates.','Review your dates and pack for the trail.']:['Check the details before you decide.','Compare cost, timing and what is included.','Revisit a saved plan and adjust your selection.']
+const sections=shop?[[home+'#catalog','Collection'],[stem+'-studio.html','Interactive studio'],[stem+'-order.html','Order status']]:pine?[[home+'#stays','Cabins'],[stem+'-calendar.html','Calendar'],[stem+'-plan.html','Plan a stay']]:[[home+'#startPoint',tool?'Calculator':'Choose an option'],[home+'#review',tool?'Method':'Review'],[home+'#help','FAQ']]
+if(last){
+ if(mainPage)last.insertAdjacentHTML('beforebegin','<section class="fi-deeper">'+urls.map((u,i)=>link(u,'<small>0'+(i+1)+' &nbsp; ↗</small><b>'+titles[i]+'</b><span>'+intro[i]+'</span>')).join('')+'</section>')
+ last.insertAdjacentHTML('beforebegin','<div class="fi-lower"><section><b>'+brand+'</b><p>Interactive concept by Friends Infotech. Explore with sample data.</p></section><section><b>Explore</b>'+sections.map(([u,l])=>link(u,l)).join('')+'</section><section><b>Resources</b>'+nav+'</section><section><b>Studio</b>'+link('index.html','All projects')+link('https://thefriendsinfotech.com/brief/','Request a similar site ↗')+'</section></div>')
+}
+if(tool&&$('#v0')){
+ let values=q.get('values')?.split(',').map(Number)
+ if(values?.length===3&&values.every((x,i)=>Number.isInteger(x)&&x>=1&&x<=+$('#v'+i).max)&&valid(...values)){values.forEach((x,i)=>$('#v'+i).value=x);render()}
+ const out=document.createElement('a');out.className='launch';out.textContent='Build report →'
+ const update=()=>{out.href=urls[1]+'?values='+[0,1,2].map(i=>$('#v'+i).value).join(',');out.hidden=$('#save').disabled;out.style.display=out.hidden?'none':'inline-flex'}
+ $('#startPoint .pay').append(out);new MutationObserver(update).observe($('#viz'),{childList:true});update()
+}
+if(visit&&$('#confirm')){
+ const form=[...document.querySelectorAll('main input,main select,#review select,#review input[type=checkbox]')]
+ const list=read('plans',[])
+ let pick=+q.get('pick')
+ const row=list.find(r=>r.id===q.get('resume'))
+ if(row){
+  row.values.forEach((v,i)=>{const e=form[i];if(e){if(e.type==='checkbox')e.checked=!!v;else e.value=v}})
+  pick=row.pick
+ }
+ if((row||q.has('pick'))&&[0,1,2].includes(pick))selectItem(pick)
+ const status=document.createElement('p');status.setAttribute('role','status');$('#after').append(status)
+ $('#confirm').addEventListener('click',()=>{
+ if(!$('#confirm').hidden||$('#after').hidden)return
+ let values=form.map(e=>e.type==='checkbox'?e.checked:e.value)
+ const record={values,pick:choice,label:items[choice][0],sum:$('#total2').textContent,date:$('#date').value,id:Date.now().toString(36)}
+ const old=read('plans',[]).filter(x=>x.pick!==choice||JSON.stringify(x.values)!==JSON.stringify(values))
+ status.innerHTML=put('plans',[record,...old].slice(0,12))?'Saved in this tab. '+link(urls[2],'Open my plans →'):'Session storage unavailable. Download the plan before leaving.'
+ })
+}
+})()
+
