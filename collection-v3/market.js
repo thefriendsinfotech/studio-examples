@@ -142,4 +142,55 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
  else if(b.hasAttribute('data-add'))add(+b.dataset.add,0)})
 $('#bag').onclick=()=>{if(page==='order')location.href=path('checkout');else basket()};counts()
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+
+;
+// Each storefront has a different shop window and set of featured items.
+if(page==='home' && $('.hero')){
+const [layout,cols,edit,cut,style,tracks]={
+1:['a b b/c b b','1.15fr 1fr .54fr','Three seats for the table','0 45% 0 0','h1{font-weight:400}.window{border-top:1px solid;padding-top:16px}',3],
+2:['b a c','1fr 1.2fr .58fr','The note library','50% 50% 0 0','.window{display:grid}.hero{margin-top:35px}.window a{display:flex;align-items:center;gap:9px}.window .pic{width:40%}',4],
+3:['a a b/c c b','1fr 1fr 1.35fr','Colour studies','44px','.window a:nth-child(2){transform:translateY(-14px) rotate(6deg)}.window a:first-child{transform:rotate(-5deg)}.hero .pic{border-radius:50%}.hero{background:var(--p)}',3],
+4:['a b/c c','1fr 1fr','Kiln shelf','48% 48% 0 0','.hero{border-bottom:1px solid}.hero .window{justify-content:space-evenly}.hero .window a{max-width:185px}.window .pic{border-radius:50%}',4],
+5:['a a/c b',' .8fr 1.5fr','Starting line','0','.hero picture{clip-path:polygon(13% 0,100% 0,87% 100%,0 100%)}.hero h1{letter-spacing:-.08em}.hero>div{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.window{flex-direction:column;align-items:stretch}.window a{width:100%}.window a{display:flex;align-items:center;gap:18px}.window .pic{width:38%}',3],
+6:['c b a','.6fr 1.25fr 1fr','The gold edit','50%','.window{flex-direction:column;align-items:center}.window a{width:100%;max-width:130px;text-align:center}.window .pic{border-radius:50%}.hero h1{font-style:italic}.hero{background:transparent}',3],
+7:['b b a/b b c','1fr .45fr 1.1fr','On the road','0','.hero{border:1px solid}.hero .window{font-family:monospace}.hero .tag{border:1px solid;padding:7px}.hero h1{font-family:Arial;font-weight:900}',4],
+8:['c a a/b b b','1fr 1fr 1fr','The flower stand','130px 0 130px 0','.hero .window .pic{border-radius:50% 50% 0 0}.hero h1{font-style:italic}.hero picture{min-height:300px!important}.hero img{object-position:center 42%}',3],
+9:['a b c','1fr 1fr .8fr','Listening rack','20px','.hero{background:var(--i);color:var(--p)}.window{flex-wrap:wrap}.window a{min-width:40%}.window .pic{border-radius:10px}.hero .cta{background:var(--p);color:var(--i)}',4],
+19:['b a/c c','1fr 1.4fr','Morning board','0 0 56% 56%','.window{border-block:2px solid;padding:14px 0}.window a{display:flex;align-items:center;gap:12px}.window .pic{width:35%}.hero{text-align:center}',4],
+20:['a c/b c','1.7fr .8fr','Brew counter','16px','.window{display:grid}.window a{display:flex;gap:12px;align-items:center;border-bottom:1px dotted;padding:8px}.window .pic{width:36%}.hero picture{min-height:270px!important}',3],
+21:['c b/c a','1.05fr 1fr','Kitchen specials','50%','.hero h1{font:900 clamp(46px,6vw,112px)/.91 Arial;text-transform:uppercase}.window{display:grid}.window a{display:flex;align-items:center;gap:18px;border-bottom:2px solid}.window .pic{width:28%}.hero .pic{border-radius:50%}',2],
+22:['b c/b a','1fr 1.15fr','From the garden','0 0 50% 0','.hero .window{padding-bottom:20px;border-bottom:1px solid}.hero .window a:nth-child(2){padding-top:26px}.hero h1{font-style:italic}',2],
+23:['a a a/c b b','1fr .6fr 1fr','Build a flight','100px 0 0 100px','.hero{border:3px solid;border-radius:36px}.hero>div{text-align:center}.hero p{margin-inline:auto}.window{display:grid;grid-template-columns:1fr 1fr}.window .pic{border-radius:50%;border:2px solid}.window b{grid-column:1/-1}',4],
+24:['b a/b c','1fr 1fr','Tasting sequence','0','.hero picture{outline:1px solid;outline-offset:9px}.window a{border:1px solid;padding:8px}.window b{writing-mode:vertical-lr}.hero .tag{letter-spacing:.34em}',3],
+25:['b a a/b c c','1.3fr .6fr .7fr','The citrus cart','50% 0 50% 0','.window .pic{border-radius:50%}.hero .window{transform:rotate(-3deg)}.hero h1{font-style:italic;text-align:right}.hero{background:var(--p)}',4],
+26:['c a/b b','1.2fr 1fr','In the crate','0','.hero picture{min-height:260px!important}.window a{border:1px dashed;padding:6px}.hero .tag{font-family:monospace}.hero{border-top:3px solid}',3],
+27:['a b c','1fr 1.2fr .68fr','Honey flight','50% 50% 8px 8px','.window{flex-direction:column;align-items:stretch}.window a{width:100%}.window a{display:flex;align-items:center}.window .pic{width:55%;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}.hero h1{font-weight:400}',3]
+}[id]
+const win=document.createElement('section');win.className='window';win.setAttribute('aria-label',edit)
+let idx=0
+function refresh(){
+ win.innerHTML='<b>'+edit+'</b>'+Array.from({length:[9,23].includes(id)?4:3},(_,j)=>{let k=(idx+j)%items.length;return '<a href="'+path('item','?id='+k)+'">'+pic(k)+'<span>'+items[k][0]+'<br>'+usd(items[k][1])+'</span></a>'}).join('')+'<button type="button" aria-label="Next featured products">Next →</button>'
+ win.querySelector('button').onclick=()=>{idx=(idx+([9,23].includes(id)?4:3))%items.length;refresh();win.querySelector('button').focus({preventScroll:true})}
+}
+refresh();$('.hero').append(win)
+const sc=document.createElement('style')
+sc.textContent=`
+.window{grid-area:c;display:flex;align-items:center;gap:12px;min-width:0;font-size:13px;line-height:1.32;overflow-wrap:anywhere}.window a{flex:1;min-width:0}.window .pic{margin-bottom:8px}.window button{padding:9px;border:1px solid;border-radius:100px;font-size:12px}.window b{font:600 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:.12em;max-width:11ch}
+body[data-view=home] .hero{width:94%;padding:2.4vw;gap:2vw;align-items:center;margin:16px auto;color:var(--i);background:var(--faint);overflow:hidden}
+body[data-view=home] .hero>div{grid-area:a;padding:1vw;min-width:0}
+body[data-view=home] .hero picture{grid-area:b;position:relative;order:0;inset:auto;z-index:0;display:block;width:100%;height:100%;min-height:clamp(340px,34vw,600px);border-radius:${cut};overflow:hidden}
+body[data-view=home] .hero picture:after{display:none}
+body[data-view=home] .hero picture img{inset:0;width:100%;height:100%;border-radius:0}
+body[data-view=home] .hero h1{font-size:clamp(38px,4.8vw,98px);line-height:1;overflow-wrap:normal;max-width:100%;hyphens:auto}
+body[data-view=home] .hero .cta{color:var(--p);background:var(--i)}
+@media(min-width:1060px){
+ body[data-view=home] .hero{display:grid;grid-template-areas:${layout.split('/').map(r=>'"'+r+'"').join(' ')};grid-template-columns:${cols}}
+ #grid{grid-template-columns:repeat(${tracks},minmax(0,1fr))}
+ ${style.replace(/(^|})([^{}]+){/g,'$1body[data-view=home] $2{')}
+}
+@media(max-width:1059px){body[data-view=home] .hero{display:flex;flex-direction:column;padding:5%;gap:26px;align-items:stretch}.window{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.window b{grid-column:1/-1;max-width:none}.window button{grid-column:1/-1}.window a:nth-child(5){display:none}body[data-view=home] .hero picture{min-height:280px;max-height:425px;aspect-ratio:1.25}body[data-view=home] .hero h1{font-size:clamp(36px,9vw,72px)}}`
+document.head.append(sc)
+}
+
+
 })()
