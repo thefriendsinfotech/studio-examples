@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release window · Friends Infotech</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1180px;background:#102d2b;color:white;padding:5vw;font:17px/1.6 system-ui}header,footer,nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #fff5}h1{font:500 clamp(40px,6vw,95px)/1.04 Georgia;letter-spacing:-.05em;margin:52px 0 24px;max-width:17ch}p{max-width:58ch}form{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;margin:42px 0}article{border-radius:22px;background:#cafa82;color:#102d2b;padding:clamp(18px,4vw,56px)}label{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #fff4;padding:12px 0}input,button{padding:12px;border:1px solid #fff6;background:transparent;color:inherit;border-radius:8px;font:inherit}input{width:105px}button{cursor:pointer}button:hover{background:#cafa82;color:#102d2b}nav{margin-top:24px}strong{display:block;font-size:clamp(30px,4vw,62px);letter-spacing:-.04em}section{display:flex;height:22px;border:1px solid;margin:25px 0 12px}i{background:#102d2b}a{color:inherit}footer{font-size:14px}li{margin-bottom:12px}@media(max-width:720px){form{grid-template-columns:1fr}}</style>
+<header>FRIENDS INFOTECH <b>Release window</b></header><h1>Find the latest safe start.</h1><p>How much time is left for deployment once checks and rollback have been reserved?</p>
+<form><div><label>Window in minutes<input type="number" step="1" min="1" max="10000" value="120" required></label><label>Deployment in minutes<input type="number" step="1" min="1" max="10000" value="48" required></label><label>Checks in minutes<input type="number" step="1" min="1" max="10000" value="22" required></label><label>Rollback in minutes<input type="number" step="1" min="1" max="10000" value="30" required></label><nav><button type="reset">Reset</button><button type="submit">Keep scenario</button></nav></div><article aria-live="polite"></article></form>
+<h2>Compare scenarios</h2><p id="hint">Save up to six comparisons in this tab.</p><ol></ol><button id="clear">Clear comparisons</button><footer><p>Local calculator · Estimates only</p><p><a href="https://thefriendsinfotech.com/agency/">Work with Friends Infotech</a></p></footer>
+<script>
+function compute(v){if(!v.every(x=>Number.isInteger(x)&&x>0&&x<=10000))return null;const [minutes,...steps]=v, remaining=minutes-steps.reduce((a,b)=>a+b);return {label:remaining<0?"Window exceeded":"Safe start allowance",value:Math.abs(remaining)+" min",detail:remaining<0?"Extend the window or reduce deployment time.":"Start no later than "+remaining+" minutes into the window to preserve all checks and rollback.",steps,total:Math.max(minutes,minutes-remaining)}}
+const labels=["Deploy", "Verify", "Rollback"],inputs=[...document.querySelectorAll('input')],form=document.querySelector('form'),out=document.querySelector('article'),log=document.querySelector('ol')
+function draw(){
+ const v=inputs.map(x=>x.valueAsNumber),r=compute(v)
+ if(!r){out.textContent='Enter whole numbers from 1 to 10,000.';return}
+ out.innerHTML='<b>'+r.label+'</b><strong>'+r.value+'</strong><p>'+r.detail+'</p><section>'+r.steps.map((x,i)=>'<i style="width:'+100*x/r.total+'%;opacity:'+(1-i*.28)+'"></i>').join('')+'</section>'+labels.map((l,i)=>l+' '+r.steps[i]).join(' · ')
+ return {v,r}
+}
+form.oninput=draw;form.onreset=()=>setTimeout(draw)
+form.onsubmit=e=>{e.preventDefault();let data=draw();if(!data)return
+ let {v,r}=data,li=document.createElement('li'),b=document.createElement('button')
+ b.textContent='Restore';b.onclick=()=>{inputs.forEach((x,i)=>x.value=v[i]);draw()};li.textContent=v.join(' / ')+' → '+r.label+' '+r.value+'  ';li.append(b);log.prepend(li);if(log.children.length>6)log.lastChild.remove()}
+document.querySelector('#clear').onclick=()=>log.replaceChildren();draw()
+</script></html>
